@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小國語｜成語複習與模擬測驗</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF6EE',
+            paperDark: '#F1E8D8',
+            ink: '#2C2825',
+            accent: '#D95D39',
+            accentLight: '#FDEEE9',
+            sage: '#4F7A65',
+            sageLight: '#E8F2EC',
+            redPen: '#DC2626',
+            gold: '#D99B26',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            kai: ['"BiauKai"', '"DFKai-SB"', '"KaiTi"', '"Noto Serif TC"', 'serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 基礎背景與台灣國小課本／考卷紙張質感 */
+    body {
+      background-color: #F4EFE6;
+      color: #2C2825;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-image: radial-gradient(#DFD5C3 1px, transparent 1px);
+      background-size: 20px 20px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 考卷紙張卡片陰影 */
+    .exam-sheet {
+      background-color: #FFFDF9;
+      box-shadow: 0 10px 30px -5px rgba(74, 58, 42, 0.12), 0 0 0 1px rgba(180, 160, 130, 0.25);
+    }
+
+    /* 精準直式注音元件樣式（確保各裝置不跑版） */
+    .zhuyin-box {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-family: 'Noto Sans TC', sans-serif;
+      user-select: none;
+    }
+    .zhuyin-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      line-height: 1.02;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    .zhuyin-tone {
+      font-size: 0.68rem;
+      line-height: 1;
+      margin-left: 1px;
+      font-weight: 700;
+    }
+    .zhuyin-light {
+      font-size: 0.65rem;
+      line-height: 0.7;
+      margin-bottom: 1px;
+      font-weight: 700;
+    }
+
+    /* 課本複習大字直式注音（右側標示） */
+    .char-with-zhuyin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .char-with-zhuyin .zhuyin-main {
+      font-size: 0.72rem;
+      line-height: 1.05;
+    }
+    .char-with-zhuyin .zhuyin-tone {
+      font-size: 0.72rem;
+    }
+
+    /* 考卷方格樣式 */
+    .exam-char-cell {
+      border: 1.5px solid #4A443F;
+      background-color: #FFFFFF;
+    }
+    .exam-zhuyin-cell {
+      border: 1.5px solid #4A443F;
+      border-bottom: 1px dashed #A39B93;
+      background-color: #FAF8F4;
+      height: 44px;
+    }
+    .exam-blank-cell {
+      background-color: #FFF7ED;
+      transition: all 0.15s ease;
+    }
+    .exam-blank-cell:hover {
+      background-color: #FFEDD5;
+    }
+    .exam-blank-cell.active-target {
+      background-color: #FEF3C7;
+      box-shadow: inset 0 0 0 2.5px #D95D39;
+    }
+
+    /* 括號作答格 */
+    .bracket-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 3.1rem;
+      height: 2rem;
+      padding: 0 0.35rem;
+      margin: 0 0.15rem;
+      border-bottom: 2px solid #78716C;
+      background-color: #FFF7ED;
+      border-radius: 0.375rem;
+      font-weight: 700;
+      color: #1D4ED8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      vertical-align: middle;
+    }
+    .bracket-slot:hover {
+      background-color: #FFEDD5;
+    }
+    .bracket-slot.active-slot {
+      background-color: #FEF08A;
+      border-bottom-color: #D95D39;
+      box-shadow: 0 0 0 2px rgba(217, 93, 57, 0.35);
+    }
+
+    /* 紅筆批改手寫風格 */
+    .red-stamp {
+      font-family: 'Noto Serif TC', serif;
+      color: #DC2626;
+      transform: rotate(-8deg);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    /* 翻翻卡 3D 效果 */
+    .flip-card-container {
+      perspective: 1200px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* 隱藏數字輸入箭頭 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4EFE6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CFC3B0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5A48B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#E5DAC7] shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- 品牌標題 -->
+      <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-accent text-white flex items-center justify-center font-kai text-xl font-bold shadow-sm">
+            語
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-black text-ink tracking-wide leading-tight">
+              國小國語・成語複習與測驗
+            </h1>
+            <p class="text-xs text-stone-500 font-medium">生字延伸成語 12 則｜仿真實考卷練習</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三大分頁按鈕 -->
+      <nav class="flex items-center bg-[#F1E8D8] p-1 rounded-xl w-full sm:w-auto" role="tablist">
+        <button id="tab-btn-review" onclick="switchTab('review')"
+          class="flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-accent shadow-sm">
+          <span>📖</span><span>成語複習</span>
+        </button>
+        <button id="tab-btn-exam" onclick="switchTab('exam')"
+          class="flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-stone-600 hover:text-ink">
+          <span>📝</span><span>模擬測驗卷</span>
+        </button>
+        <button id="tab-btn-stats" onclick="switchTab('stats')"
+          class="flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-stone-600 hover:text-ink">
+          <span>📊</span><span>錯題與紀錄</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 pt-5">
+
+    <!-- ========================================== -->
+    <!-- 分頁 1：成語複習                            -->
+    <!-- ========================================== -->
+    <section id="section-review" class="space-y-5">
+      <!-- 進度與工具列 -->
+      <div class="bg-[#FFFDF9] rounded-2xl p-4 sm:p-5 border border-[#E5DAC7] shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- 熟練度摘要 -->
+          <div class="flex items-center gap-2 sm:gap-4 text-sm">
+            <span class="px-3 py-1 rounded-full bg-stone-100 text-stone-700 font-bold">
+              共 <span id="review-total-count">12</span> 則
+            </span>
+            <span class="px-3 py-1 rounded-full bg-sageLight text-sage font-bold">
+              ✅ 已熟練 <span id="review-mastered-count">0</span>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">
+              ⭐ 需加強 <span id="review-weak-count">0</span>
+            </span>
+          </div>
+
+          <!-- 檢視模式切換 -->
+          <div class="flex items-center bg-[#F1E8D8] p-1 rounded-xl">
+            <button id="btn-mode-list" onclick="setReviewViewMode('list')"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-ink shadow-sm transition">
+              📋 列表模式
+            </button>
+            <button id="btn-mode-flashcard" onclick="setReviewViewMode('flashcard')"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition">
+              🃏 翻翻卡模式
+            </button>
+          </div>
+        </div>
+
+        <!-- 篩選與自我檢測開關 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-200/80">
+          <!-- 篩選按鈕 -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setReviewFilter('all')" id="filter-all"
+              class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-ink text-white transition">
+              全部成語
+            </button>
+            <button onclick="setReviewFilter('weak')" id="filter-weak"
+              class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition">
+              ⭐ 只看需加強
+            </button>
+            <button onclick="setReviewFilter('mastered')" id="filter-mastered"
+              class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition">
+              ✅ 只看已熟練
+            </button>
+            <button onclick="setReviewFilter('mistakes')" id="filter-mistakes"
+              class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 transition">
+              ❗ 只看錯題本
+            </button>
+          </div>
+
+          <!-- 自我檢測開關 -->
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-orange-50 px-3 py-1.5 rounded-lg border border-orange-200/80">
+              <input type="checkbox" id="toggle-hide-target" onchange="renderReview()"
+                class="w-4 h-4 accent-[#D95D39] rounded cursor-pointer" />
+              <span class="font-bold text-orange-900">🙈 遮住生字</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-stone-100 px-3 py-1.5 rounded-lg border border-stone-200">
+              <input type="checkbox" id="toggle-hide-meaning" onchange="renderReview()"
+                class="w-4 h-4 accent-[#D95D39] rounded cursor-pointer" />
+              <span class="font-bold text-stone-700">🙈 隱藏解釋</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 列表模式容器 -->
+      <div id="review-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- 翻翻卡模式容器 -->
+      <div id="review-flashcard-container" class="hidden max-w-xl mx-auto space-y-4"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 分頁 2：模擬測驗卷                          -->
+    <!-- ========================================== -->
+    <section id="section-exam" class="hidden space-y-5">
+      <!-- 測驗設定控制列 -->
+      <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DAC7] shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 考卷模式 -->
+          <div class="flex items-center bg-[#F1E8D8] p-1 rounded-xl">
+            <button id="exam-mode-standard" onclick="changeExamMode('standard')"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-accent shadow-sm transition">
+              📄 標準考卷 (12+5+5)
+            </button>
+            <button id="exam-mode-full" onclick="changeExamMode('full')"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition">
+              🔥 全範圍加強 (12+12+12)
+            </button>
+          </div>
+
+          <!-- 第一大題作答模式 -->
+          <div class="flex items-center bg-[#F1E8D8] p-1 rounded-xl">
+            <button id="input-mode-select" onclick="setPart1InputMode('select')"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-ink shadow-sm transition">
+              👆 選字模式
+            </button>
+            <button id="input-mode-type" onclick="setPart1InputMode('type')"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition">
+              ⌨️ 輸入國字
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+          <button onclick="generateExam({ onlyMistakes: true })" id="btn-exam-mistakes"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 transition flex items-center gap-1.5">
+            <span>🎯</span><span>加強錯題出卷</span>
+          </button>
+          <button onclick="generateExam({ onlyMistakes: false })"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ink text-white hover:bg-stone-700 transition flex items-center gap-1.5 shadow-sm">
+            <span>🔀</span><span>重新出題</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 仿真實考卷紙張 -->
+      <div class="exam-sheet rounded-2xl p-4 sm:p-8 md:p-10 relative overflow-hidden">
+        <!-- 考卷頁首 -->
+        <div class="border-b-2 border-stone-800 pb-4 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span class="inline-block text-xs font-bold tracking-widest text-accent bg-accentLight px-2.5 py-0.5 rounded-full mb-1.5">
+                <span id="exam-badge-text">標準模擬考卷・滿分 100 分</span>
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-kai font-bold text-stone-900 tracking-wider">
+                國語 成語模擬測驗
+              </h2>
+            </div>
+            <!-- 班級座號姓名欄 -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-kai text-stone-700">
+              <label class="flex items-center gap-1">
+                <span>班級：</span>
+                <input type="text" id="student-class" value="三年級"
+                  class="w-16 border-b border-stone-500 bg-transparent text-center font-sans text-sm focus:outline-none focus:border-accent" />
+              </label>
+              <label class="flex items-center gap-1">
+                <span>座號：</span>
+                <input type="text" id="student-seat" placeholder="__"
+                  class="w-10 border-b border-stone-500 bg-transparent text-center font-sans text-sm focus:outline-none focus:border-accent" />
+              </label>
+              <label class="flex items-center gap-1">
+                <span>姓名：</span>
+                <input type="text" id="student-name" placeholder="請填寫"
+                  class="w-20 border-b border-stone-500 bg-transparent text-center font-sans text-sm focus:outline-none focus:border-accent" />
+              </label>
+            </div>
+          </div>
+          <p class="text-xs text-stone-500 mt-2" id="exam-scoring-desc">
+            配分說明：第一大題每題 5 分（共 60 分），第二大題每題 4 分（共 20 分），第三大題每題 4 分（共 20 分），總分 100 分。
+          </p>
+        </div>
+
+        <!-- 第一大題：請寫出正確的國字 -->
+        <div class="mb-9">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-lg sm:text-xl font-kai font-bold text-stone-900">
+              一、請寫出正確的國字：
+            </h3>
+            <span id="part1-hint-badge" class="text-xs text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full">
+              👆 點擊橘色空格即可選擇正確國字
+            </span>
+          </div>
+          <div id="exam-part1-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-6"></div>
+        </div>
+
+        <!-- 第二大題：解釋配對 -->
+        <div class="mb-9">
+          <h3 class="text-lg sm:text-xl font-kai font-bold text-stone-900 mb-4">
+            二、請將第一大題的成語代號，填入正確的（　）裡：
+          </h3>
+          <div id="exam-part2-list" class="space-y-4"></div>
+        </div>
+
+        <!-- 第三大題：例句填空 -->
+        <div class="mb-10">
+          <h3 class="text-lg sm:text-xl font-kai font-bold text-stone-900 mb-4">
+            三、請將第一大題的成語代號，填入正確的（　）裡：
+          </h3>
+          <div id="exam-part3-list" class="space-y-4"></div>
+        </div>
+
+        <!-- 交卷按鈕區（交卷前顯示） -->
+        <div id="exam-submit-area" class="pt-6 border-t-2 border-dashed border-stone-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-sm text-stone-600">
+            已完成：<span id="exam-progress-text" class="font-bold text-accent">0 / 22</span> 題
+          </div>
+          <button onclick="requestSubmitExam()"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-accent hover:bg-[#C24D2B] text-white font-bold text-lg shadow-lg shadow-orange-900/15 transition transform active:scale-95 flex items-center justify-center gap-2">
+            <span>✍️</span><span>交卷批改</span>
+          </button>
+        </div>
+
+        <!-- 批改結果與成績單區（交卷後顯示） -->
+        <div id="exam-result-area" class="hidden pt-6 border-t-2 border-stone-800 space-y-6">
+          <!-- 批改摘要與操作 -->
+          <div class="flex flex-col md:flex-row items-stretch justify-between gap-6">
+            <!-- 左側：批改統計與鼓勵評語 -->
+            <div class="flex-1 bg-[#FAF6EE] rounded-2xl p-5 border border-[#E5DAC7] flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-redPen text-xs font-bold">老師批改完成</span>
+                  <span id="result-comment-badge" class="text-sm font-bold text-stone-700"></span>
+                </div>
+                <p id="result-summary-text" class="text-stone-700 text-sm sm:text-base leading-relaxed"></p>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white rounded-xl p-2.5 border border-stone-200">
+                  <div class="text-xs text-stone-500">第一大題</div>
+                  <div id="res-p1-stat" class="font-bold text-stone-800 text-base mt-0.5">-</div>
+                </div>
+                <div class="bg-white rounded-xl p-2.5 border border-stone-200">
+                  <div class="text-xs text-stone-500">第二大題</div>
+                  <div id="res-p2-stat" class="font-bold text-stone-800 text-base mt-0.5">-</div>
+                </div>
+                <div class="bg-white rounded-xl p-2.5 border border-stone-200">
+                  <div class="text-xs text-stone-500">第三大題</div>
+                  <div id="res-p3-stat" class="font-bold text-stone-800 text-base mt-0.5">-</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="generateExam({ onlyMistakes: false })"
+                  class="flex-1 px-4 py-2.5 rounded-xl bg-accent hover:bg-[#C24D2B] text-white font-bold text-sm transition shadow-sm">
+                  🔄 再考一張新考卷
+                </button>
+                <button id="btn-retry-wrong-only" onclick="practiceCurrentWrongIdioms()"
+                  class="flex-1 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition">
+                  🎯 只練本次錯題
+                </button>
+              </div>
+            </div>
+
+            <!-- 右側：仿真實考卷的成績欄 + 家長簽名畫布 -->
+            <div class="w-full md:w-[340px] shrink-0">
+              <div class="border-2 border-stone-800 rounded-lg overflow-hidden bg-white">
+                <!-- 上半：得分 & 家長簽名 -->
+                <div class="grid grid-cols-2 border-b-2 border-stone-800">
+                  <!-- 得分欄 -->
+                  <div class="border-r-2 border-stone-800 p-3 flex flex-col items-center justify-between min-h-[135px]">
+                    <span class="font-kai font-bold text-stone-800 text-base tracking-widest">得　分</span>
+                    <div class="my-auto flex items-baseline gap-0.5">
+                      <span id="final-score-number" class="red-stamp text-5xl font-black leading-none">100</span>
+                      <span class="text-redPen font-kai font-bold text-sm">分</span>
+                    </div>
+                    <span class="text-[11px] text-stone-400">滿分 100 分</span>
+                  </div>
+                  <!-- 家長簽名手寫板 -->
+                  <div class="p-2 flex flex-col">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="font-kai font-bold text-stone-800 text-sm">家長簽名</span>
+                      <div class="flex items-center gap-1">
+                        <button onclick="setSignColor('#1E3A8A')" title="藍筆"
+                          class="w-4 h-4 rounded-full bg-blue-900 border border-stone-300"></button>
+                        <button onclick="setSignColor('#1C1917')" title="黑筆"
+                          class="w-4 h-4 rounded-full bg-stone-900 border border-stone-300"></button>
+                        <button onclick="clearSignature()"
+                          class="text-[11px] px-1.5 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold">
+                          清除
+                        </button>
+                      </div>
+                    </div>
+                    <div class="relative flex-1 bg-[#FAF8F4] border border-dashed border-stone-300 rounded overflow-hidden min-h-[96px]">
+                      <canvas id="signature-canvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+                      <span id="sign-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-stone-400">
+                        請用手指或滑鼠簽名
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <!-- 下半：100分 / 95-99分 / 90-94分 級距欄 -->
+                <div class="grid grid-cols-3 text-center text-xs font-kai font-bold text-stone-800">
+                  <div id="tier-100" class="py-2.5 border-r border-stone-800 relative">
+                    <div>100 分</div>
+                    <div class="tier-mark text-redPen text-lg leading-none mt-1 h-5"></div>
+                  </div>
+                  <div id="tier-95" class="py-2.5 border-r border-stone-800 relative">
+                    <div>95-99 分</div>
+                    <div class="tier-mark text-redPen text-lg leading-none mt-1 h-5"></div>
+                  </div>
+                  <div id="tier-90" class="py-2.5 relative">
+                    <div>90-94 分</div>
+                    <div class="tier-mark text-redPen text-lg leading-none mt-1 h-5"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 分頁 3：錯題本與成績紀錄                    -->
+    <!-- ========================================== -->
+    <section id="section-stats" class="hidden space-y-6">
+      <!-- 統計總覽卡片 -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DAC7] shadow-sm">
+          <div class="text-xs text-stone-500 font-bold">累計測驗次數</div>
+          <div id="stat-total-exams" class="text-2xl sm:text-3xl font-black text-ink mt-1">0</div>
+        </div>
+        <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DAC7] shadow-sm">
+          <div class="text-xs text-stone-500 font-bold">平均分數</div>
+          <div id="stat-avg-score" class="text-2xl sm:text-3xl font-black text-accent mt-1">--</div>
+        </div>
+        <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DAC7] shadow-sm">
+          <div class="text-xs text-stone-500 font-bold">最高分數</div>
+          <div id="stat-best-score" class="text-2xl sm:text-3xl font-black text-sage mt-1">--</div>
+        </div>
+        <div class="bg-[#FFFDF9] rounded-2xl p-4 border border-[#E5DAC7] shadow-sm">
+          <div class="text-xs text-stone-500 font-bold">錯題本成語數</div>
+          <div id="stat-mistake-idioms" class="text-2xl sm:text-3xl font-black text-redPen mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- 最常答錯成語排行榜 -->
+      <div class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DAC7] shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black text-ink flex items-center gap-2">
+              <span>❗</span><span>錯題本（常錯成語統計）</span>
+            </h2>
+            <p class="text-xs text-stone-500 mt-0.5">自動記錄生字寫錯或解釋／例句配對錯誤的成語</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="goReviewMistakes()"
+              class="px-3.5 py-2 rounded-xl bg-accentLight text-accent hover:bg-orange-100 font-bold text-xs sm:text-sm transition">
+              📖 複習錯題成語
+            </button>
+            <button onclick="goExamMistakes()"
+              class="px-3.5 py-2 rounded-xl bg-accent text-white hover:bg-[#C24D2B] font-bold text-xs sm:text-sm transition">
+              📝 測驗錯題
+            </button>
+          </div>
+        </div>
+        <div id="mistakes-list-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 歷次測驗成績紀錄 -->
+      <div class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DAC7] shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-black text-ink flex items-center gap-2">
+            <span>📜</span><span>歷次測驗成績紀錄</span>
+          </h2>
+          <button onclick="requestClearHistory()"
+            class="text-xs font-bold text-stone-400 hover:text-redPen transition px-2 py-1 rounded-lg hover:bg-red-50">
+            🗑️ 清除紀錄
+          </button>
+        </div>
+        <div id="history-list-container" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 底部浮動 1~12 數字快選列（作答第二、三大題時顯示） -->
+  <!-- ========================================== -->
+  <div id="number-picker-bar"
+    class="fixed bottom-0 inset-x-0 z-40 bg-[#FFFDF9]/98 backdrop-blur-md border-t-2 border-accent shadow-[0_-8px_25px_rgba(0,0,0,0.12)] px-3 py-3 transform translate-y-full transition-transform duration-200">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <div class="flex items-center justify-between text-xs sm:text-sm">
+        <span class="font-bold text-ink">
+          請選擇第一大題的成語代號（<span id="picker-target-label" class="text-accent">第 1 題</span>）：
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="fillActiveSlot('')"
+            class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-xs">
+            清除此格
+          </button>
+          <button onclick="closeNumberPicker()"
+            class="px-2.5 py-1 rounded-lg bg-ink text-white font-bold text-xs">
+            完成 ✕
+          </button>
+        </div>
+      </div>
+      <div id="number-picker-buttons" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 第一大題「選字模式」彈出視窗                 -->
+  <!-- ========================================== -->
+  <div id="char-picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4" onclick="closeCharPicker(event)">
+    <div class="bg-[#FFFDF9] rounded-2xl max-w-sm w-full p-5 shadow-2xl border-2 border-[#E5DAC7] space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-ink text-base flex items-center gap-2">
+          <span id="char-picker-num" class="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center text-sm">1</span>
+          <span>請選出正確的國字</span>
+        </h3>
+        <button onclick="closeCharPicker()" class="text-stone-400 hover:text-ink font-bold text-lg px-2">✕</button>
+      </div>
+      <!-- 預覽該成語的四字與注音 -->
+      <div id="char-picker-preview" class="flex items-center justify-center gap-2 py-2 bg-[#FAF6EE] rounded-xl border border-[#E5DAC7]"></div>
+      <!-- 4 個易混淆選字按鈕 -->
+      <div id="char-picker-options" class="grid grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 通用確認對話框（取代 alert / confirm）       -->
+  <!-- ========================================== -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-[2px] p-4">
+    <div class="bg-[#FFFDF9] rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#E5DAC7] space-y-4">
+      <h3 id="modal-title" class="text-lg font-black text-ink">提示</h3>
+      <p id="modal-message" class="text-sm text-stone-600 leading-relaxed"></p>
+      <div id="modal-actions" class="flex items-center justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast 訊息提示 -->
+  <div id="toast-box"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-text" class="px-4 py-2 rounded-full bg-stone-900/90 text-white text-sm font-bold shadow-lg"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 完整 12 個成語資料庫（完全依據課本與使用者提供之資料）
+    // =========================================================================
+    const IDIOMS_DATA = [
+      {
+        id: 1,
+        text: '古色古香',
+        zhuyin: ['ㄍㄨˇ', 'ㄙㄜˋ', 'ㄍㄨˇ', 'ㄒㄧㄤ'],
+        targetIndex: 1, // 色
+        distractors: ['色', '巴', '包', '爸'],
+        meaning: '形容具有古舊典雅色彩和情調的書畫，或造型仿古的器物、建築、藝術品等。',
+        textbookExample: '故宮博物院典藏的文物，都是古色古香的稀世珍寶。',
+        extraExamples: [
+          '走進鹿港老街，兩旁都是紅磚木門，看起來十分（　）。',
+          '爺爺的書房裡擺滿了木雕和毛筆畫，佈置得（　）。'
+        ]
+      },
+      {
+        id: 2,
+        text: '苦口婆心',
+        zhuyin: ['ㄎㄨˇ', 'ㄎㄡˇ', 'ㄆㄛˊ', 'ㄒㄧㄣ'],
+        targetIndex: 2, // 婆
+        distractors: ['婆', '波', '坡', '破'],
+        meaning: '形容以懇切真摯的態度，竭力的勸告他人。',
+        textbookExample: '老師苦口婆心的勸導犯規的學生，希望能導正他們的行為。',
+        extraExamples: [
+          '媽媽（　）的勸弟弟少玩電動，早點寫完功課去睡覺。',
+          '班導師（　）的提醒大家要注意交通安全，千萬別在馬路上奔跑。'
+        ]
+      },
+      {
+        id: 3,
+        text: '斬釘截鐵',
+        zhuyin: ['ㄓㄢˇ', 'ㄉㄧㄥ', 'ㄐㄧㄝˊ', 'ㄊㄧㄝˇ'],
+        targetIndex: 3, // 鐵
+        distractors: ['鐵', '跌', '秩', '失'],
+        meaning: '形容說話辦事堅決果斷，毫不猶豫。',
+        textbookExample: '看她說得斬釘截鐵的，不由得我不信。',
+        extraExamples: [
+          '面對同學不合理的要求，他（　）的拒絕了。',
+          '隊長（　）的告訴大家，這次比賽我們一定要全力以赴。'
+        ]
+      },
+      {
+        id: 4,
+        text: '朝令夕改',
+        zhuyin: ['ㄓㄠ', 'ㄌㄧㄥˋ', 'ㄒㄧˋ', 'ㄍㄞˇ'],
+        targetIndex: 2, // 夕
+        distractors: ['夕', '多', '歹', '外'],
+        meaning: '早上下達的命令，到傍晚就改變了。比喻政令、主張或意見反覆無常。',
+        textbookExample: '為政者千萬不可朝令夕改，否則將會使人民無所適從，導致社會不安。',
+        extraExamples: [
+          '班長訂定班規如果總是（　），同學們會不知道該怎麼遵守。',
+          '活動的集合時間一直變動，這樣（　）讓大家都很困擾。'
+        ]
+      },
+      {
+        id: 5,
+        text: '餘波盪漾',
+        zhuyin: ['ㄩˊ', 'ㄅㄛ', 'ㄉㄤˋ', 'ㄧㄤˋ'],
+        targetIndex: 2, // 盪
+        distractors: ['盪', '蕩', '湯', '燙'],
+        meaning: '事件結束後所留下的影響，暫時難以平息。',
+        textbookExample: '此次革命雖未成功，但餘波盪漾，影響了日後的獨立運動。',
+        extraExamples: [
+          '這場精彩的校際籃球賽雖然已經結束，但熱烈討論的氣氛依然（　）。',
+          '這起校園食安風波雖然已經處理完畢，但家長們的擔憂仍（　）。'
+        ]
+      },
+      {
+        id: 6,
+        text: '天羅地網',
+        zhuyin: ['ㄊㄧㄢ', 'ㄌㄨㄛˊ', 'ㄉㄧˋ', 'ㄨㄤˇ'],
+        targetIndex: 3, // 網
+        distractors: ['網', '綱', '岡', '往'],
+        meaning: '比喻防範極為嚴密，無法逃脫。',
+        textbookExample: '警方早已設下天羅地網，防止嫌犯脫逃。',
+        extraExamples: [
+          '為了抓到偷吃零食的小老鼠，哥哥在廚房裡布下了（　）。',
+          '躲避球比賽時，對手設下（　）般的防線，讓我幾乎無處可逃。'
+        ]
+      },
+      {
+        id: 7,
+        text: '史無前例',
+        zhuyin: ['ㄕˇ', 'ㄨˊ', 'ㄑㄧㄢˊ', 'ㄌㄧˋ'],
+        targetIndex: 0, // 史
+        distractors: ['史', '吏', '更', '使'],
+        meaning: '指以前從來沒有發生過。',
+        textbookExample: '這次活動的參與人數突破以往，可說是史無前例。',
+        extraExamples: [
+          '這場破紀錄的暴雨，在當地的氣象觀測史上可說是（　）。',
+          '今年運動會全校一起跳大會舞的盛大場面，在我們學校真是（　）。'
+        ]
+      },
+      {
+        id: 8,
+        text: '身敗名裂',
+        zhuyin: ['ㄕㄣ', 'ㄅㄞˋ', 'ㄇㄧㄥˊ', 'ㄌㄧㄝˋ'],
+        targetIndex: 1, // 敗
+        distractors: ['敗', '販', '貶', '責'],
+        meaning: '事業、地位喪失，名譽毀壞。指人徹底失敗。',
+        textbookExample: '他因為深陷毒品的泥沼，最後落得身敗名裂、家破人亡的下場。',
+        extraExamples: [
+          '那位貪心的商人因為詐騙顧客，最後不但被關，還落得（　）的下場。',
+          '我們做人一定要誠實守法，才不會因為一時貪念而（　）。'
+        ]
+      },
+      {
+        id: 9,
+        text: '守口如瓶',
+        zhuyin: ['ㄕㄡˇ', 'ㄎㄡˇ', 'ㄖㄨˊ', 'ㄆㄧㄥˊ'],
+        targetIndex: 0, // 守
+        distractors: ['守', '寸', '宇', '安'],
+        meaning: '嘴像瓶口一樣封得嚴緊。比喻嚴守祕密。',
+        textbookExample: '此事涉及國防機密，當然要守口如瓶。',
+        extraExamples: [
+          '我們要幫老師準備生日驚喜，大家答應一定要（　），絕對不能說溜嘴。',
+          '小美非常值得信賴，只要答應保守的祕密，她一定會（　）。'
+        ]
+      },
+      {
+        id: 10,
+        text: '見義勇為',
+        zhuyin: ['ㄐㄧㄢˋ', 'ㄧˋ', 'ㄩㄥˇ', 'ㄨㄟˊ'],
+        targetIndex: 2, // 勇
+        distractors: ['勇', '湧', '通', '痛'],
+        meaning: '看到合乎正義的事，就奮勇去做。',
+        textbookExample: '他見義勇為的將車禍傷者送到醫院，救回一條寶貴的生命。',
+        extraExamples: [
+          '看到有小朋友被大狗嚇哭，路過的大哥哥立刻（　）上前幫忙趕走大狗。',
+          '他在公車上制止小偷偷東西，這種（　）的精神受到大家稱讚。'
+        ]
+      },
+      {
+        id: 11,
+        text: '兵不厭詐',
+        zhuyin: ['ㄅㄧㄥ', 'ㄅㄨˋ', 'ㄧㄢˋ', 'ㄓㄚˋ'],
+        targetIndex: 0, // 兵
+        distractors: ['兵', '乒', '乓', '丘'],
+        meaning: '指作戰時不排斥以欺詐的方法來取勝。比喻為了達到目的，不排斥使用詭詐的手段。',
+        textbookExample: '古人說得好，兵不厭詐，你可要多加提防以免落入對方的陷阱！',
+        extraExamples: [
+          '下棋時對手故意露出破綻引誘我進攻，真是（　），差點就上當了。',
+          '玩捉迷藏時，他故意把鞋子留在衣櫃外誤導我，果然是（　）。'
+        ]
+      },
+      {
+        id: 12,
+        text: '標新立異',
+        zhuyin: ['ㄅㄧㄠ', 'ㄒㄧㄣ', 'ㄌㄧˋ', 'ㄧˋ'],
+        targetIndex: 0, // 標
+        distractors: ['標', '票', '飄', '漂'],
+        meaning: '形容創立新奇的名目或主張，以表示與眾不同。',
+        textbookExample: '標新立異的宣傳手法，容易吸引大眾目光。',
+        extraExamples: [
+          '他總是喜歡穿著奇特的服裝，用（　）的打扮來吸引大家的注意。',
+          '這家飲料店推出香菜珍珠奶茶，以（　）的口味在網路上爆紅。'
+        ]
+      }
+    ];
+
+    const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫'];
+
+    // =========================================================================
+    // 2. 狀態管理與 localStorage 讀寫
+    // =========================================================================
+    const STORAGE_KEYS = {
+      MASTERY: 'tw_idiom_mastery_v1',   // { [idiomId]: 'mastered' | 'weak' | null }
+      HISTORY: 'tw_idiom_history_v1',   // Array of { date, mode, score, correctCount, totalCount }
+      MISTAKES: 'tw_idiom_mistakes_v1', // { [idiomId]: { charWrong: number, matchWrong: number } }
+    };
+
+    let state = {
+      currentTab: 'review',
+      reviewViewMode: 'list', // 'list' | 'flashcard'
+      reviewFilter: 'all',    // 'all' | 'weak' | 'mastered' | 'mistakes'
+      flashcardIndex: 0,
+      flashcardFlipped: false,
+      mastery: {},
+      history: [],
+      mistakes: {},
+      // 測驗狀態
+      examMode: 'standard',     // 'standard' | 'full'
+      part1InputMode: 'select', // 'select' | 'type'
+      exam: null,               // 當前考卷資料結構
+      activeSlot: null,         // { part: 2|3, qIndex: number }
+      activeCharPickerQIndex: null,
+      lastWrongIdiomIds: [],    // 本次考卷答錯的成語 ID
+    };
+
+    function loadStorage() {
+      try {
+        const m = localStorage.getItem(STORAGE_KEYS.MASTERY);
+        if (m) state.mastery = JSON.parse(m);
+        const h = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        if (h) state.history = JSON.parse(h);
+        const k = localStorage.getItem(STORAGE_KEYS.MISTAKES);
+        if (k) state.mistakes = JSON.parse(k);
+      } catch (e) {
+        console.warn('無法讀取 localStorage:', e);
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MASTERY, JSON.stringify(state.mastery));
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+        localStorage.setItem(STORAGE_KEYS.MISTAKES, JSON.stringify(state.mistakes));
+      } catch (e) {
+        console.warn('無法儲存 localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. 工具函式：注音直排排版、洗牌、語音朗讀、Toast、Modal
+    // =========================================================================
+
+    /**
+     * 將單字注音（例如 'ㄍㄨˇ'、'ㄒㄧㄤ'、'˙ㄉㄜ'）轉成精準直式排版 HTML
+     */
+    function renderZhuyinHTML(zhuyinStr) {
+      let lightTone = '';
+      let tone = '';
+      let body = zhuyinStr;
+
+      if (body.startsWith('˙')) {
+        lightTone = '˙';
+        body = body.slice(1);
+      }
+      const lastChar = body.slice(-1);
+      if (['ˊ', 'ˇ', 'ˋ'].includes(lastChar)) {
+        tone = lastChar;
+        body = body.slice(0, -1);
+      }
+
+      const symbols = body.split('').map(ch => `<span>${ch}</span>`).join('');
+      return `
+        <span class="zhuyin-box" aria-hidden="true">
+          <span class="zhuyin-main">
+            ${lightTone ? `<span class="zhuyin-light">${lightTone}</span>` : ''}
+            ${symbols}
+          </span>
+          ${tone ? `<span class="zhuyin-tone">${tone}</span>` : ''}
+        </span>
+      `;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的瀏覽器不支援語音朗讀功能');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = 0.88;
+        const voices = window.speechSynthesis.getVoices();
+        const twVoice = voices.find(v => v.lang === 'zh-TW' || v.lang === 'zh_TW');
+        if (twVoice) utter.voice = twVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('語音朗讀發生錯誤');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      txt.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function openModal({ title, message, buttons }) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.textContent = btn.label;
+        b.className = btn.className || 'px-4 py-2 rounded-xl text-sm font-bold bg-stone-200 text-stone-700 hover:bg-stone-300 transition';
+        b.onclick = () => {
+          closeModal();
+          if (btn.onClick) btn.onClick();
+        };
+        actions.appendChild(b);
+      });
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 4. 分頁切換
+    // =========================================================================
+    function switchTab(tab) {
+      state.currentTab = tab;
+      closeNumberPicker();
+
+      ['review', 'exam', 'stats'].forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.className = 'flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-accent shadow-sm';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-stone-600 hover:text-ink';
+        }
+      });
+
+      if (tab === 'review') renderReview();
+      if (tab === 'exam') {
+        if (!state.exam) generateExam({ onlyMistakes: false });
+        else if (state.exam.submitted) {
+          // 確保簽名畫布尺寸正確
+          setTimeout(resizeSignatureCanvas, 60);
+        }
+      }
+      if (tab === 'stats') renderStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. 分頁 1：成語複習（列表 & 翻翻卡）
+    // =========================================================================
+    function setReviewViewMode(mode) {
+      state.reviewViewMode = mode;
+      state.flashcardIndex = 0;
+      state.flashcardFlipped = false;
+
+      const btnList = document.getElementById('btn-mode-list');
+      const btnCard = document.getElementById('btn-mode-flashcard');
+      if (mode === 'list') {
+        btnList.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-ink shadow-sm transition';
+        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition';
+      } else {
+        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-ink shadow-sm transition';
+        btnList.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition';
+      }
+      renderReview();
+    }
+
+    function setReviewFilter(filter) {
+      state.reviewFilter = filter;
+      state.flashcardIndex = 0;
+      state.flashcardFlipped = false;
+      renderReview();
+    }
+
+    function toggleMastery(idiomId, status) {
+      if (state.mastery[idiomId] === status) {
+        delete state.mastery[idiomId];
+      } else {
+        state.mastery[idiomId] = status;
+      }
+      saveStorage();
+      renderReview();
+    }
+
+    function getFilteredIdioms() {
+      return IDIOMS_DATA.filter(item => {
+        if (state.reviewFilter === 'weak') return state.mastery[item.id] === 'weak';
+        if (state.reviewFilter === 'mastered') return state.mastery[item.id] === 'mastered';
+        if (state.reviewFilter === 'mistakes') {
+          const m = state.mistakes[item.id];
+          return m && (m.charWrong + m.matchWrong) > 0;
+        }
+        return true;
+      });
+    }
+
+    function renderIdiomTitleHTML(idiom, hideTarget) {
+      return idiom.text.split('').map((ch, idx) => {
+        const isTarget = idx === idiom.targetIndex;
+        const displayChar = (isTarget && hideTarget) ? '？' : ch;
+        const charClass = isTarget
+          ? (hideTarget
+              ? 'text-accent bg-orange-100 border-2 border-dashed border-accent rounded-lg px-1.5'
+              : 'text-accent bg-accentLight rounded-lg px-1')
+          : 'text-ink';
+        return `
+          <span class="char-with-zhuyin">
+            <span class="font-kai text-2xl sm:text-3xl font-bold leading-none ${charClass}">${displayChar}</span>
+            <span class="${isTarget ? 'text-accent' : 'text-stone-500'}">${renderZhuyinHTML(idiom.zhuyin[idx])}</span>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function renderReview() {
+      // 更新統計數字
+      const masteredCount = Object.values(state.mastery).filter(v => v === 'mastered').length;
+      const weakCount = Object.values(state.mastery).filter(v => v === 'weak').length;
+      document.getElementById('review-total-count').textContent = IDIOMS_DATA.length;
+      document.getElementById('review-mastered-count').textContent = masteredCount;
+      document.getElementById('review-weak-count').textContent = weakCount;
+
+      // 更新篩選按鈕樣式
+      ['all', 'weak', 'mastered', 'mistakes'].forEach(f => {
+        const el = document.getElementById(`filter-${f}`);
+        if (!el) return;
+        if (f === state.reviewFilter) {
+          el.className = 'filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-ink text-white shadow-sm transition';
+        } else if (f === 'mistakes') {
+          el.className = 'filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 transition';
+        } else {
+          el.className = 'filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition';
+        }
+      });
+
+      const list = getFilteredIdioms();
+      const hideTarget = document.getElementById('toggle-hide-target').checked;
+      const hideMeaning = document.getElementById('toggle-hide-meaning').checked;
+
+      const listContainer = document.getElementById('review-list-container');
+      const cardContainer = document.getElementById('review-flashcard-container');
+
+      if (state.reviewViewMode === 'list') {
+        listContainer.classList.remove('hidden');
+        cardContainer.classList.add('hidden');
+
+        if (list.length === 0) {
+          listContainer.innerHTML = `
+            <div class="col-span-full bg-[#FFFDF9] rounded-2xl p-10 text-center border border-[#E5DAC7] space-y-3">
+              <div class="text-4xl">📚</div>
+              <p class="font-bold text-stone-600">目前這個分類沒有成語喔！</p>
+              <button onclick="setReviewFilter('all')" class="px-4 py-2 rounded-xl bg-accent text-white text-sm font-bold">
+                查看全部 12 則成語
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        listContainer.innerHTML = list.map(idiom => {
+          const status = state.mastery[idiom.id];
+          const highlightedExample = idiom.textbookExample.replace(
+            idiom.text,
+            `<span class="font-bold text-accent underline decoration-orange-300 decoration-2 underline-offset-4">${hideTarget ? '（　　）' : idiom.text}</span>`
+          );
+
+          return `
+            <article class="bg-[#FFFDF9] rounded-2xl p-5 border border-[#E5DAC7] shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4 relative">
+              <div>
+                <!-- 頂部編號與按鈕 -->
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="w-7 h-7 rounded-full bg-[#F1E8D8] text-stone-700 font-bold text-xs flex items-center justify-center shrink-0">
+                      ${idiom.id}
+                    </span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      ${renderIdiomTitleHTML(idiom, hideTarget)}
+                    </div>
+                  </div>
+                  <button onclick="speakText('${idiom.text}。${idiom.meaning}')" title="朗讀成語與解釋"
+                    class="shrink-0 w-9 h-9 rounded-full bg-orange-50 hover:bg-orange-100 text-accent flex items-center justify-center transition">
+                    🔊
+                  </button>
+                </div>
+
+                <!-- 生字提示標籤 -->
+                <div class="mb-3 flex items-center gap-2 text-xs">
+                  <span class="px-2 py-0.5 rounded bg-accentLight text-accent font-bold">
+                    必考生字：${hideTarget ? '？' : idiom.text[idiom.targetIndex]}（${idiom.zhuyin[idiom.targetIndex]}）
+                  </span>
+                  ${status === 'mastered' ? '<span class="px-2 py-0.5 rounded bg-sageLight text-sage font-bold">✅ 已熟練</span>' : ''}
+                  ${status === 'weak' ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">⭐ 需加強</span>' : ''}
+                </div>
+
+                <!-- 解釋 -->
+                <div class="mb-3">
+                  <div class="text-xs font-bold text-stone-400 mb-1">解釋</div>
+                  ${hideMeaning
+                    ? `<button onclick="this.outerHTML='<p class=\\'text-sm text-stone-700 leading-relaxed\\'>${idiom.meaning}</p>'"
+                         class="w-full py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-500 text-xs font-bold text-left transition">
+                         👁️ 已隱藏解釋，點擊這裡偷看答案
+                       </button>`
+                    : `<p class="text-sm text-stone-800 leading-relaxed">${idiom.meaning}</p>`
+                  }
+                </div>
+
+                <!-- 課本例句 -->
+                <div class="bg-[#FAF6EE] rounded-xl p-3 border border-[#EBE2D1]">
+                  <span class="inline-block px-1.5 py-0.5 rounded bg-stone-700 text-white text-[11px] font-bold mr-1.5 align-middle">例句</span>
+                  <span class="text-sm text-stone-700 leading-relaxed align-middle">${highlightedExample}</span>
+                </div>
+              </div>
+
+              <!-- 底部標記按鈕 -->
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+                <button onclick="toggleMastery(${idiom.id}, 'weak')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${status === 'weak' ? 'bg-amber-400 text-amber-950 shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-amber-100'}">
+                  ⭐ 需加強
+                </button>
+                <button onclick="toggleMastery(${idiom.id}, 'mastered')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${status === 'mastered' ? 'bg-sage text-white shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-sageLight'}">
+                  ✅ 已熟練
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        // 翻翻卡模式
+        listContainer.classList.add('hidden');
+        cardContainer.classList.remove('hidden');
+
+        if (list.length === 0) {
+          cardContainer.innerHTML = `
+            <div class="bg-[#FFFDF9] rounded-2xl p-10 text-center border border-[#E5DAC7] space-y-3">
+              <div class="text-4xl">🃏</div>
+              <p class="font-bold text-stone-600">目前這個分類沒有成語卡片！</p>
+              <button onclick="setReviewFilter('all')" class="px-4 py-2 rounded-xl bg-accent text-white text-sm font-bold">
+                查看全部成語
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.flashcardIndex >= list.length) state.flashcardIndex = 0;
+        const idiom = list[state.flashcardIndex];
+        const status = state.mastery[idiom.id];
+
+        cardContainer.innerHTML = `
+          <div class="flex items-center justify-between text-sm font-bold text-stone-600 px-1">
+            <span>第 ${state.flashcardIndex + 1} / ${list.length} 張卡片</span>
+            <span class="text-xs text-stone-400">點擊卡片翻面看解釋與例句</span>
+          </div>
+
+          <div class="flip-card-container cursor-pointer" onclick="flipCurrentCard()">
+            <div id="flashcard-inner" class="flip-card-inner min-h-[300px] ${state.flashcardFlipped ? 'is-flipped' : ''}">
+              <!-- 正面 -->
+              <div class="flip-card-face absolute inset-0 bg-[#FFFDF9] rounded-3xl border-2 border-[#E5DAC7] shadow-lg p-6 sm:p-8 flex flex-col items-center justify-center gap-6">
+                <span class="px-3 py-1 rounded-full bg-[#F1E8D8] text-stone-600 text-xs font-bold">
+                  成語 #${idiom.id}・點擊翻面
+                </span>
+                <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap scale-110 sm:scale-125 py-3">
+                  ${renderIdiomTitleHTML(idiom, hideTarget)}
+                </div>
+                <div class="text-xs text-accent font-bold bg-accentLight px-3 py-1.5 rounded-full">
+                  必考生字：${hideTarget ? '？' : idiom.text[idiom.targetIndex]}（${idiom.zhuyin[idiom.targetIndex]}）
+                </div>
+              </div>
+
+              <!-- 背面 -->
+              <div class="flip-card-face flip-card-back absolute inset-0 bg-[#FFFDF9] rounded-3xl border-2 border-accent/40 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+                    <span class="font-kai text-2xl font-bold text-ink">${idiom.text}</span>
+                    <button onclick="event.stopPropagation(); speakText('${idiom.text}。${idiom.meaning}')"
+                      class="px-3 py-1.5 rounded-full bg-orange-50 hover:bg-orange-100 text-accent text-xs font-bold">
+                      🔊 朗讀
+                    </button>
+                  </div>
+                  <div class="mb-4">
+                    <div class="text-xs font-bold text-stone-400 mb-1">解釋</div>
+                    <p class="text-base text-stone-800 leading-relaxed font-medium">${idiom.meaning}</p>
+                  </div>
+                  <div class="bg-[#FAF6EE] rounded-xl p-3.5 border border-[#EBE2D1]">
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-stone-700 text-white text-[11px] font-bold mr-1.5">例句</span>
+                    <span class="text-sm text-stone-700 leading-relaxed">${idiom.textbookExample}</span>
+                  </div>
+                </div>
+                <div class="text-center text-xs text-stone-400 pt-2">再次點擊翻回正面</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 翻翻卡底部控制列 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button onclick="prevFlashcard()"
+              class="px-5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 font-bold text-sm text-ink shadow-sm">
+              ← 上一張
+            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleMastery(${idiom.id}, 'weak')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${status === 'weak' ? 'bg-amber-400 text-amber-950 shadow-sm' : 'bg-white border border-stone-300 text-stone-600'}">
+                ⭐ 需加強
+              </button>
+              <button onclick="toggleMastery(${idiom.id}, 'mastered')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${status === 'mastered' ? 'bg-sage text-white shadow-sm' : 'bg-white border border-stone-300 text-stone-600'}">
+                ✅ 已熟練
+              </button>
+            </div>
+            <button onclick="nextFlashcard()"
+              class="px-5 py-2.5 rounded-xl bg-ink hover:bg-stone-700 font-bold text-sm text-white shadow-sm">
+              下一張 →
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function flipCurrentCard() {
+      state.flashcardFlipped = !state.flashcardFlipped;
+      const el = document.getElementById('flashcard-inner');
+      if (el) el.classList.toggle('is-flipped', state.flashcardFlipped);
+    }
+    function prevFlashcard() {
+      const len = getFilteredIdioms().length;
+      if (len === 0) return;
+      state.flashcardIndex = (state.flashcardIndex - 1 + len) % len;
+      state.flashcardFlipped = false;
+      renderReview();
+    }
+    function nextFlashcard() {
+      const len = getFilteredIdioms().length;
+      if (len === 0) return;
+      state.flashcardIndex = (state.flashcardIndex + 1) % len;
+      state.flashcardFlipped = false;
+      renderReview();
+    }
+
+    // =========================================================================
+    // 6. 分頁 2：模擬測驗卷（出題、互動作答、紅筆批改、手寫簽名）
+    // =========================================================================
+    function changeExamMode(mode) {
+      if (state.examMode === mode && state.exam) return;
+      state.examMode = mode;
+      const stdBtn = document.getElementById('exam-mode-standard');
+      const fullBtn = document.getElementById('exam-mode-full');
+      if (mode === 'standard') {
+        stdBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-accent shadow-sm transition';
+        fullBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition';
+      } else {
+        fullBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-accent shadow-sm transition';
+        stdBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition';
+      }
+      generateExam({ onlyMistakes: false });
+    }
+
+    function setPart1InputMode(mode) {
+      state.part1InputMode = mode;
+      const selBtn = document.getElementById('input-mode-select');
+      const typeBtn = document.getElementById('input-mode-type');
+      const hint = document.getElementById('part1-hint-badge');
+      if (mode === 'select') {
+        selBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-ink shadow-sm transition';
+        typeBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition';
+        hint.textContent = '👆 點擊橘色空格即可選擇正確國字';
+      } else {
+        typeBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-ink shadow-sm transition';
+        selBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition';
+        hint.textContent = '⌨️ 請在橘色空格中輸入正確國字';
+      }
+      renderExam();
+    }
+
+    /**
+     * 產生全新考卷
+     * @param {Object} options - { onlyMistakes: boolean, focusIds?: number[] }
+     */
+    function generateExam({ onlyMistakes = false, focusIds = null } = {}) {
+      closeNumberPicker();
+
+      // 決定優先加強的成語 ID
+      let priorityIds = [];
+      if (focusIds && focusIds.length > 0) {
+        priorityIds = [...focusIds];
+      } else if (onlyMistakes) {
+        priorityIds = Object.keys(state.mistakes)
+          .map(Number)
+          .filter(id => (state.mistakes[id].charWrong + state.mistakes[id].matchWrong) > 0);
+        if (priorityIds.length === 0) {
+          showToast('目前錯題本是空的，為您出一張全新標準考卷！');
+        }
+      }
+
+      // 第一大題永遠包含全部 12 則成語，隨機打亂 ①～⑫ 順序（如同真實考卷）
+      const part1Items = shuffleArray(IDIOMS_DATA).map((idiom, idx) => ({
+        code: idx + 1, // 1 ~ 12
+        idiom,
+        options: shuffleArray(idiom.distractors),
+        userAnswer: '',
+        isCorrect: null
+      }));
+
+      // 建立 idiomId -> code(1~12) 對照表
+      const idToCode = {};
+      part1Items.forEach(item => { idToCode[item.idiom.id] = item.code; });
+
+      const isStandard = state.examMode === 'standard';
+      const p2Count = isStandard ? 5 : 12;
+      const p3Count = isStandard ? 5 : 12;
+
+      // 第二大題抽題（若有優先錯題，優先排入）
+      let poolForP2 = shuffleArray(part1Items);
+      if (priorityIds.length > 0) {
+        const prio = shuffleArray(part1Items.filter(it => priorityIds.includes(it.idiom.id)));
+        const others = shuffleArray(part1Items.filter(it => !priorityIds.includes(it.idiom.id)));
+        poolForP2 = [...prio, ...others];
+      }
+      const p2Selected = poolForP2.slice(0, p2Count);
+      const p2UsedIds = new Set(p2Selected.map(it => it.idiom.id));
+
+      const part2Items = p2Selected.map((item, idx) => ({
+        qNum: idx + 1,
+        idiom: item.idiom,
+        correctCode: item.code,
+        userAnswer: '',
+        isCorrect: null
+      }));
+
+      // 第三大題抽題：標準模式下優先避開第二大題已考過的成語，增加覆蓋率
+      let poolForP3 = [];
+      if (isStandard) {
+        const unused = shuffleArray(part1Items.filter(it => !p2UsedIds.has(it.idiom.id)));
+        const used = shuffleArray(part1Items.filter(it => p2UsedIds.has(it.idiom.id)));
+        if (priorityIds.length > 0) {
+          const prioUnused = unused.filter(it => priorityIds.includes(it.idiom.id));
+          const otherUnused = unused.filter(it => !priorityIds.includes(it.idiom.id));
+          const prioUsed = used.filter(it => priorityIds.includes(it.idiom.id));
+          const otherUsed = used.filter(it => !priorityIds.includes(it.idiom.id));
+          poolForP3 = [...prioUnused, ...prioUsed, ...otherUnused, ...otherUsed];
+        } else {
+          poolForP3 = [...unused, ...used];
+        }
+      } else {
+        poolForP3 = shuffleArray(part1Items);
+      }
+
+      const part3Items = poolForP3.slice(0, p3Count).map((item, idx) => {
+        // 從課本例句（挖空成語）與延伸例句中隨機抽選 1 句
+        const textbookMasked = item.idiom.textbookExample.replace(item.idiom.text, '（　）');
+        const candidates = [textbookMasked, ...item.idiom.extraExamples];
+        const sentence = candidates[Math.floor(Math.random() * candidates.length)];
+        return {
+          qNum: idx + 1,
+          idiom: item.idiom,
+          sentence,
+          correctCode: item.code,
+          userAnswer: '',
+          isCorrect: null
+        };
+      });
+
+      state.exam = {
+        mode: state.examMode,
+        isMistakeFocus: priorityIds.length > 0,
+        part1: part1Items,
+        part2: part2Items,
+        part3: part3Items,
+        submitted: false,
+        score: 0
+      };
+
+      // 更新配分說明
+      document.getElementById('exam-badge-text').textContent = isStandard
+        ? (priorityIds.length > 0 ? '錯題加強考卷・滿分 100 分' : '標準模擬考卷・滿分 100 分')
+        : '全範圍加強考卷・滿分 100 分';
+      document.getElementById('exam-scoring-desc').textContent = isStandard
+        ? '配分說明：第一大題每題 5 分（共 60 分），第二大題每題 4 分（共 20 分），第三大題每題 4 分（共 20 分），總分 100 分。'
+        : '配分說明：全範圍共 36 題（第一大題 12 題、第二大題 12 題、第三大題 12 題），依答對比例換算為滿分 100 分。';
+
+      renderExam();
+      if (priorityIds.length > 0) {
+        showToast('已為您優先納入錯題重新出卷！');
+      }
+    }
+
+    function renderExam() {
+      const exam = state.exam;
+      if (!exam) return;
+
+      // 1. 渲染第一大題（3欄 × 4列）
+      const p1Grid = document.getElementById('exam-part1-grid');
+      p1Grid.innerHTML = exam.part1.map((item, idx) => {
+        const idiom = item.idiom;
+        const targetIdx = idiom.targetIndex;
+        const correctChar = idiom.text[targetIdx];
+
+        const cellsHTML = idiom.text.split('').map((ch, cIdx) => {
+          const isBlank = cIdx === targetIdx;
+          let bottomCell = '';
+
+          if (!isBlank) {
+            bottomCell = `
+              <div class="exam-char-cell h-14 sm:h-16 flex items-center justify-center font-kai text-3xl sm:text-[2rem] text-stone-900 select-none">
+                ${ch}
+              </div>
+            `;
+          } else if (exam.submitted) {
+            // 批改後顯示
+            const ans = item.userAnswer || '';
+            const isOk = item.isCorrect;
+            bottomCell = `
+              <div class="exam-char-cell h-14 sm:h-16 flex items-center justify-center font-kai text-3xl sm:text-[2rem] relative ${isOk ? 'bg-green-50/50 text-blue-800' : 'bg-red-50 text-stone-400'}">
+                <span class="${!isOk && ans ? 'line-through decoration-redPen decoration-2' : ''}">${ans || ''}</span>
+                ${!isOk ? `<span class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-redPen font-kai font-bold text-xl whitespace-nowrap bg-white/95 px-1.5 rounded border border-red-200 shadow-sm z-10">${correctChar}</span>` : ''}
+                ${!isOk ? `<span class="pointer-events-none absolute inset-1 rounded-full border-2 border-redPen"></span>` : ''}
+              </div>
+            `;
+          } else if (state.part1InputMode === 'select') {
+            // 選字模式
+            bottomCell = `
+              <button type="button" onclick="openCharPicker(${idx})"
+                class="exam-char-cell exam-blank-cell h-14 sm:h-16 w-full flex items-center justify-center font-kai text-3xl sm:text-[2rem] ${item.userAnswer ? 'text-blue-800 font-bold' : 'text-orange-300'} cursor-pointer">
+                ${item.userAnswer || '？'}
+              </button>
+            `;
+          } else {
+            // 輸入國字模式
+            bottomCell = `
+              <div class="exam-char-cell exam-blank-cell h-14 sm:h-16 flex items-center justify-center">
+                <input type="text" maxlength="2" value="${item.userAnswer}"
+                  oninput="handlePart1Type(${idx}, this)"
+                  class="w-full h-full bg-transparent text-center font-kai text-3xl sm:text-[2rem] text-blue-800 font-bold focus:outline-none focus:bg-amber-100/70"
+                  aria-label="第 ${item.code} 題國字作答" />
+              </div>
+            `;
+          }
+
+          return `
+            <div class="flex flex-col flex-1 -ml-[1.5px] first:ml-0">
+              <div class="exam-zhuyin-cell flex items-center justify-center ${isBlank ? 'text-accent font-bold' : 'text-stone-700'}">
+                ${renderZhuyinHTML(idiom.zhuyin[cIdx])}
+              </div>
+              ${bottomCell}
+            </div>
+          `;
+        }).join('');
+
+        // 紅筆打勾或叉
+        const gradeMark = exam.submitted
+          ? (item.isCorrect
+              ? `<span class="text-redPen font-black text-2xl leading-none" title="答對">✓</span>`
+              : `<span class="text-redPen font-black text-lg leading-none" title="答錯">✕</span>`)
+          : '';
+
+        return `
+          <div class="flex items-start gap-2 ${exam.submitted && !item.isCorrect ? 'pb-5' : ''}">
+            <div class="flex flex-col items-center pt-1 shrink-0 w-7">
+              <span class="text-xl font-bold text-stone-800 leading-none">${CIRCLED_NUMS[item.code - 1]}</span>
+              <div class="mt-2 h-6 flex items-center justify-center">${gradeMark}</div>
+            </div>
+            <div class="flex flex-1 max-w-[260px]">
+              ${cellsHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. 渲染第二大題（解釋配對）
+      const p2List = document.getElementById('exam-part2-list');
+      p2List.innerHTML = exam.part2.map((item, idx) => {
+        const isActive = state.activeSlot && state.activeSlot.part === 2 && state.activeSlot.qIndex === idx;
+        let slotHTML = '';
+
+        if (!exam.submitted) {
+          slotHTML = `
+            <span class="inline-flex items-center whitespace-nowrap">
+              （<button type="button" onclick="activateBracketSlot(2, ${idx})"
+                class="bracket-slot ${isActive ? 'active-slot' : ''}">
+                ${item.userAnswer ? item.userAnswer : '&nbsp;'}
+              </button>）
+            </span>
+          `;
+        } else {
+          const isOk = item.isCorrect;
+          slotHTML = `
+            <span class="inline-flex items-center whitespace-nowrap">
+              （<span class="inline-flex items-center justify-center min-w-[2.6rem] px-1.5 font-bold ${isOk ? 'text-blue-800' : 'text-stone-400 line-through decoration-redPen decoration-2'}">
+                ${item.userAnswer || '未填'}
+              </span>）
+            </span>
+          `;
+        }
+
+        const feedbackHTML = exam.submitted
+          ? (item.isCorrect
+              ? `<span class="ml-1 text-redPen font-black text-xl align-middle">✓</span>`
+              : `<span class="inline-flex items-center gap-1 ml-2 px-2 py-0.5 rounded-lg bg-red-50 border border-red-200 text-redPen text-xs sm:text-sm font-bold align-middle">
+                   ✕ 正解：${CIRCLED_NUMS[item.correctCode - 1]} ${item.idiom.text}
+                 </span>`)
+          : '';
+
+        return `
+          <div class="flex items-start gap-2 text-base sm:text-lg leading-relaxed text-stone-800 font-kai">
+            <span class="font-sans font-bold text-stone-700 shrink-0 mt-0.5">${item.qNum}.</span>
+            <div class="flex-1">
+              ${slotHTML}
+              <span>${item.idiom.meaning}</span>
+              ${feedbackHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. 渲染第三大題（例句填空）
+      const p3List = document.getElementById('exam-part3-list');
+      p3List.innerHTML = exam.part3.map((item, idx) => {
+        const isActive = state.activeSlot && state.activeSlot.part === 3 && state.activeSlot.qIndex === idx;
+        let slotHTML = '';
+
+        if (!exam.submitted) {
+          slotHTML = `（<button type="button" onclick="activateBracketSlot(3, ${idx})"
+            class="bracket-slot ${isActive ? 'active-slot' : ''}">
+            ${item.userAnswer ? item.userAnswer : '&nbsp;'}
+          </button>）`;
+        } else {
+          const isOk = item.isCorrect;
+          slotHTML = `（<span class="inline-flex items-center justify-center min-w-[2.6rem] px-1.5 font-bold ${isOk ? 'text-blue-800' : 'text-stone-400 line-through decoration-redPen decoration-2'}">
+            ${item.userAnswer || '未填'}
+          </span>）`;
+        }
+
+        const renderedSentence = item.sentence.replace('（　）', slotHTML);
+        const feedbackHTML = exam.submitted
+          ? (item.isCorrect
+              ? `<span class="ml-1 text-redPen font-black text-xl align-middle">✓</span>`
+              : `<span class="inline-flex items-center gap-1 ml-2 px-2 py-0.5 rounded-lg bg-red-50 border border-red-200 text-redPen text-xs sm:text-sm font-bold align-middle">
+                   ✕ 正解：${CIRCLED_NUMS[item.correctCode - 1]} ${item.idiom.text}
+                 </span>`)
+          : '';
+
+        return `
+          <div class="flex items-start gap-2 text-base sm:text-lg leading-relaxed text-stone-800 font-kai">
+            <span class="font-sans font-bold text-stone-700 shrink-0 mt-0.5">${item.qNum}.</span>
+            <div class="flex-1">
+              <span>${renderedSentence}</span>
+              ${feedbackHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4. 更新交卷區 / 批改結果區顯示
+      const submitArea = document.getElementById('exam-submit-area');
+      const resultArea = document.getElementById('exam-result-area');
+      if (exam.submitted) {
+        submitArea.classList.add('hidden');
+        resultArea.classList.remove('hidden');
+      } else {
+        submitArea.classList.remove('hidden');
+        resultArea.classList.add('hidden');
+        updateExamProgress();
+      }
+    }
+
+    function updateExamProgress() {
+      const exam = state.exam;
+      if (!exam) return;
+      const done1 = exam.part1.filter(i => i.userAnswer.trim() !== '').length;
+      const done2 = exam.part2.filter(i => i.userAnswer !== '').length;
+      const done3 = exam.part3.filter(i => i.userAnswer !== '').length;
+      const total = exam.part1.length + exam.part2.length + exam.part3.length;
+      document.getElementById('exam-progress-text').textContent = `${done1 + done2 + done3} / ${total}`;
+    }
+
+    // 第一大題：輸入國字處理
+    function handlePart1Type(qIdx, inputEl) {
+      if (!state.exam || state.exam.submitted) return;
+      const val = inputEl.value.trim();
+      // 若輸入超過 1 字（如注音組字完成），取最後一個中文字或第一個字
+      state.exam.part1[qIdx].userAnswer = val.slice(-1);
+      updateExamProgress();
+    }
+
+    // 第一大題：開啟選字彈窗
+    function openCharPicker(qIdx) {
+      if (!state.exam || state.exam.submitted) return;
+      closeNumberPicker();
+      state.activeCharPickerQIndex = qIdx;
+      const item = state.exam.part1[qIdx];
+      const idiom = item.idiom;
+
+      document.getElementById('char-picker-num').textContent = item.code;
+
+      // 預覽四字
+      document.getElementById('char-picker-preview').innerHTML = idiom.text.split('').map((ch, idx) => {
+        const isBlank = idx === idiom.targetIndex;
+        return `
+          <div class="flex flex-col items-center">
+            <div class="text-xs ${isBlank ? 'text-accent font-bold' : 'text-stone-500'} h-8 flex items-center">
+              ${renderZhuyinHTML(idiom.zhuyin[idx])}
+            </div>
+            <div class="w-11 h-11 rounded-lg border-2 flex items-center justify-center font-kai text-2xl font-bold ${isBlank ? 'border-accent bg-orange-50 text-accent' : 'border-stone-300 bg-white text-stone-800'}">
+              ${isBlank ? (item.userAnswer || '？') : ch}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4 個選字按鈕
+      document.getElementById('char-picker-options').innerHTML = item.options.map(opt => {
+        const selected = item.userAnswer === opt;
+        return `
+          <button type="button" onclick="selectCharOption('${opt}')"
+            class="py-3.5 rounded-xl font-kai text-3xl font-bold border-2 transition transform active:scale-95 ${selected ? 'bg-accent text-white border-accent shadow-md' : 'bg-white text-ink border-stone-200 hover:border-accent hover:bg-orange-50'}">
+            ${opt}
+          </button>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('char-picker-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectCharOption(char) {
+      if (state.activeCharPickerQIndex === null || !state.exam) return;
+      state.exam.part1[state.activeCharPickerQIndex].userAnswer = char;
+      closeCharPicker();
+      renderExam();
+    }
+
+    function closeCharPicker(e) {
+      if (e && e.target !== document.getElementById('char-picker-modal')) return;
+      const modal = document.getElementById('char-picker-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.activeCharPickerQIndex = null;
+    }
+
+    // 第二、三大題：開啟底部 1~12 數字快選列
+    function activateBracketSlot(part, qIndex) {
+      if (!state.exam || state.exam.submitted) return;
+      state.activeSlot = { part, qIndex };
+      renderExam();
+
+      const bar = document.getElementById('number-picker-bar');
+      const label = document.getElementById('picker-target-label');
+      label.textContent = `第${part === 2 ? '二' : '三'}大題 第 ${qIndex + 1} 題`;
+
+      const currentVal = (part === 2 ? state.exam.part2[qIndex] : state.exam.part3[qIndex]).userAnswer;
+      const btns = document.getElementById('number-picker-buttons');
+      btns.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const num = String(i + 1);
+        const isSel = String(currentVal) === num;
+        return `
+          <button type="button" onclick="fillActiveSlot('${num}')"
+            class="py-2 rounded-xl font-bold text-sm sm:text-base transition active:scale-95 border ${isSel ? 'bg-accent text-white border-accent shadow-sm' : 'bg-white text-ink border-stone-300 hover:bg-orange-50 hover:border-accent'}">
+            ${num}
+          </button>
+        `;
+      }).join('');
+
+      bar.classList.remove('translate-y-full');
+    }
+
+    function fillActiveSlot(val) {
+      if (!state.activeSlot || !state.exam || state.exam.submitted) return;
+      const { part, qIndex } = state.activeSlot;
+      const arr = part === 2 ? state.exam.part2 : state.exam.part3;
+      arr[qIndex].userAnswer = val;
+
+      // 自動跳到下一題未作答的括號，提升流暢度
+      if (val !== '') {
+        if (qIndex + 1 < arr.length) {
+          activateBracketSlot(part, qIndex + 1);
+          return;
+        } else if (part === 2 && state.exam.part3.length > 0) {
+          activateBracketSlot(3, 0);
+          return;
+        } else {
+          closeNumberPicker();
+        }
+      }
+      renderExam();
+    }
+
+    function closeNumberPicker() {
+      state.activeSlot = null;
+      const bar = document.getElementById('number-picker-bar');
+      if (bar) bar.classList.add('translate-y-full');
+      if (state.exam && state.currentTab === 'exam') renderExam();
+    }
+
+    // 鍵盤支援：當第二、三大題括號選中時，可直接按數字鍵輸入
+    document.addEventListener('keydown', (e) => {
+      if (!state.activeSlot || !state.exam || state.exam.submitted) return;
+      if (e.key === 'Escape') {
+        closeNumberPicker();
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        fillActiveSlot('');
+      }
+    });
+
+    // =========================================================================
+    // 7. 交卷批改、計分與錯題記錄
+    // =========================================================================
+    function requestSubmitExam() {
+      const exam = state.exam;
+      if (!exam || exam.submitted) return;
+
+      const total = exam.part1.length + exam.part2.length + exam.part3.length;
+      const done =
+        exam.part1.filter(i => i.userAnswer.trim() !== '').length +
+        exam.part2.filter(i => i.userAnswer !== '').length +
+        exam.part3.filter(i => i.userAnswer !== '').length;
+
+      if (done < total) {
+        openModal({
+          title: '還有題目還沒寫完喔！',
+          message: `目前完成了 ${done} / ${total} 題，確定要直接交卷批改嗎？`,
+          buttons: [
+            { label: '繼續檢查', className: 'px-4 py-2 rounded-xl text-sm font-bold bg-stone-200 text-stone-700 hover:bg-stone-300' },
+            { label: '確定交卷', className: 'px-4 py-2 rounded-xl text-sm font-bold bg-accent text-white hover:bg-[#C24D2B]', onClick: gradeExam }
+          ]
+        });
+      } else {
+        gradeExam();
+      }
+    }
+
+    function gradeExam() {
+      closeNumberPicker();
+      const exam = state.exam;
+      const wrongIdsSet = new Set();
+
+      let p1Correct = 0;
+      exam.part1.forEach(item => {
+        const expected = item.idiom.text[item.idiom.targetIndex];
+        item.isCorrect = item.userAnswer.trim() === expected;
+        if (item.isCorrect) {
+          p1Correct++;
+        } else {
+          wrongIdsSet.add(item.idiom.id);
+          recordMistake(item.idiom.id, 'char');
+        }
+      });
+
+      let p2Correct = 0;
+      exam.part2.forEach(item => {
+        item.isCorrect = Number(item.userAnswer) === item.correctCode;
+        if (item.isCorrect) {
+          p2Correct++;
+        } else {
+          wrongIdsSet.add(item.idiom.id);
+          recordMistake(item.idiom.id, 'match');
+        }
+      });
+
+      let p3Correct = 0;
+      exam.part3.forEach(item => {
+        item.isCorrect = Number(item.userAnswer) === item.correctCode;
+        if (item.isCorrect) {
+          p3Correct++;
+        } else {
+          wrongIdsSet.add(item.idiom.id);
+          recordMistake(item.idiom.id, 'match');
+        }
+      });
+
+      // 計算分數
+      let finalScore = 0;
+      if (exam.mode === 'standard') {
+        finalScore = p1Correct * 5 + p2Correct * 4 + p3Correct * 4;
+      } else {
+        const totalQ = exam.part1.length + exam.part2.length + exam.part3.length;
+        const totalC = p1Correct + p2Correct + p3Correct;
+        finalScore = Math.round((totalC / totalQ) * 100);
+      }
+
+      exam.submitted = true;
+      exam.score = finalScore;
+      state.lastWrongIdiomIds = Array.from(wrongIdsSet);
+
+      // 儲存測驗歷史
+      state.history.unshift({
+        date: new Date().toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        mode: exam.mode === 'standard' ? '標準考卷' : '全範圍加強',
+        score: finalScore,
+        correctCount: p1Correct + p2Correct + p3Correct,
+        totalCount: exam.part1.length + exam.part2.length + exam.part3.length
+      });
+      if (state.history.length > 30) state.history.pop();
+      saveStorage();
+
+      // 重新渲染考卷紅筆批改
+      renderExam();
+
+      // 填入成績欄資訊
+      document.getElementById('final-score-number').textContent = finalScore;
+      document.getElementById('res-p1-stat').textContent = `${p1Correct} / ${exam.part1.length}`;
+      document.getElementById('res-p2-stat').textContent = `${p2Correct} / ${exam.part2.length}`;
+      document.getElementById('res-p3-stat').textContent = `${p3Correct} / ${exam.part3.length}`;
+
+      let comment = '';
+      if (finalScore === 100) comment = '🎉 太棒了！一百分滿分！';
+      else if (finalScore >= 95) comment = '🌟 非常優秀！只差一點點就滿分囉！';
+      else if (finalScore >= 90) comment = '👍 表現很棒，繼續保持！';
+      else if (finalScore >= 80) comment = '💪 不錯喔，把紅圈的地方再複習一下！';
+      else comment = '📖 加油！先回「成語複習」多看幾次再挑戰！';
+
+      document.getElementById('result-comment-badge').textContent = comment;
+      document.getElementById('result-summary-text').textContent =
+        wrongIdsSet.size === 0
+          ? '所有題目都答對了，生字和成語用法都非常熟練！快請爸爸媽媽在右邊簽名鼓勵一下吧！'
+          : `本次共有 ${wrongIdsSet.size} 則成語需要加強，已經自動幫你加入「錯題本」囉！請往上看看老師用紅筆圈出來的正確答案。`;
+
+      // 級距欄紅圈標記（100 / 95-99 / 90-94）
+      ['tier-100', 'tier-95', 'tier-90'].forEach(id => {
+        document.querySelector(`#${id} .tier-mark`).textContent = '';
+      });
+      if (finalScore === 100) {
+        document.querySelector('#tier-100 .tier-mark').textContent = '✓';
+      } else if (finalScore >= 95) {
+        document.querySelector('#tier-95 .tier-mark').textContent = '✓';
+      } else if (finalScore >= 90) {
+        document.querySelector('#tier-90 .tier-mark').textContent = '✓';
+      }
+
+      // 「只練本次錯題」按鈕狀態
+      const retryWrongBtn = document.getElementById('btn-retry-wrong-only');
+      if (wrongIdsSet.size === 0) {
+        retryWrongBtn.classList.add('hidden');
+      } else {
+        retryWrongBtn.classList.remove('hidden');
+      }
+
+      // 初始化家長簽名畫布
+      setTimeout(() => {
+        initSignatureCanvas();
+        document.getElementById('exam-result-area').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 80);
+    }
+
+    function recordMistake(idiomId, type) {
+      if (!state.mistakes[idiomId]) {
+        state.mistakes[idiomId] = { charWrong: 0, matchWrong: 0 };
+      }
+      if (type === 'char') state.mistakes[idiomId].charWrong += 1;
+      if (type === 'match') state.mistakes[idiomId].matchWrong += 1;
+    }
+
+    function practiceCurrentWrongIdioms() {
+      if (state.lastWrongIdiomIds.length === 0) {
+        generateExam({ onlyMistakes: false });
+        return;
+      }
+      generateExam({ focusIds: state.lastWrongIdiomIds });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 8. 家長簽名手寫畫布（Canvas，支援滑鼠與觸控）
+    // =========================================================================
+    let signCtx = null;
+    let isSigning = false;
+    let signColor = '#1E3A8A';
+    let signInitialized = false;
+
+    function initSignatureCanvas() {
+      const canvas = document.getElementById('signature-canvas');
+      if (!canvas) return;
+      resizeSignatureCanvas();
+
+      if (signInitialized) {
+        clearSignature();
+        return;
+      }
+      signInitialized = true;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        isSigning = true;
+        document.getElementById('sign-placeholder').classList.add('hidden');
+        const pos = getPos(e);
+        signCtx.beginPath();
+        signCtx.moveTo(pos.x, pos.y);
+      };
+
+      const draw = (e) => {
+        if (!isSigning) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        signCtx.lineTo(pos.x, pos.y);
+        signCtx.strokeStyle = signColor;
+        signCtx.lineWidth = 2.6;
+        signCtx.lineCap = 'round';
+        signCtx.lineJoin = 'round';
+        signCtx.stroke();
+      };
+
+      const stopDraw = () => {
+        if (!isSigning) return;
+        isSigning = false;
+        signCtx.closePath();
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', draw);
+      window.addEventListener('mouseup', stopDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', draw, { passive: false });
+      canvas.addEventListener('touchend', stopDraw);
+    }
+
+    function resizeSignatureCanvas() {
+      const canvas = document.getElementById('signature-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      signCtx = canvas.getContext('2d');
+      signCtx.scale(dpr, dpr);
+    }
+
+    function setSignColor(color) {
+      signColor = color;
+    }
+
+    function clearSignature() {
+      const canvas = document.getElementById('signature-canvas');
+      if (!canvas || !signCtx) return;
+      signCtx.clearRect(0, 0, canvas.width, canvas.height);
+      const ph = document.getElementById('sign-placeholder');
+      if (ph) ph.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 9. 分頁 3：錯題本與成績紀錄
+    // =========================================================================
+    function renderStats() {
+      const totalExams = state.history.length;
+      document.getElementById('stat-total-exams').textContent = totalExams;
+
+      if (totalExams > 0) {
+        const sum = state.history.reduce((acc, h) => acc + h.score, 0);
+        const best = Math.max(...state.history.map(h => h.score));
+        document.getElementById('stat-avg-score').textContent = Math.round(sum / totalExams) + ' 分';
+        document.getElementById('stat-best-score').textContent = best + ' 分';
+      } else {
+        document.getElementById('stat-avg-score').textContent = '--';
+        document.getElementById('stat-best-score').textContent = '--';
+      }
+
+      // 整理錯題排序
+      const mistakeEntries = IDIOMS_DATA.map(idiom => {
+        const m = state.mistakes[idiom.id] || { charWrong: 0, matchWrong: 0 };
+        return {
+          idiom,
+          charWrong: m.charWrong,
+          matchWrong: m.matchWrong,
+          total: m.charWrong + m.matchWrong
+        };
+      }).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
+
+      document.getElementById('stat-mistake-idioms').textContent = mistakeEntries.length;
+
+      // 渲染錯題排行
+      const mContainer = document.getElementById('mistakes-list-container');
+      if (mistakeEntries.length === 0) {
+        mContainer.innerHTML = `
+          <div class="text-center py-8 text-stone-400 text-sm bg-[#FAF6EE] rounded-xl border border-dashed border-stone-300">
+            目前還沒有答錯的成語紀錄，繼續保持滿分好表現！✨
+          </div>
+        `;
+      } else {
+        mContainer.innerHTML = mistakeEntries.map(entry => {
+          const id = entry.idiom.id;
+          return `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-xl bg-[#FAF6EE] border border-[#EBE2D1]">
+              <div class="flex items-center gap-3">
+                <span class="font-kai text-xl font-bold text-ink">${entry.idiom.text}</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-accentLight text-accent font-bold">
+                  生字：${entry.idiom.text[entry.idiom.targetIndex]}
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                ${entry.charWrong > 0 ? `<span class="px-2.5 py-1 rounded-full bg-red-100 text-redPen">生字錯 ${entry.charWrong} 次</span>` : ''}
+                ${entry.matchWrong > 0 ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">解釋/例句錯 ${entry.matchWrong} 次</span>` : ''}
+                <button onclick="clearSingleMistake(${id})" title="移出錯題本"
+                  class="px-2 py-1 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-sage hover:border-sage transition">
+                  已學會 ✓
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 渲染歷次成績
+      const hContainer = document.getElementById('history-list-container');
+      if (state.history.length === 0) {
+        hContainer.innerHTML = `
+          <div class="text-center py-8 text-stone-400 text-sm bg-[#FAF6EE] rounded-xl border border-dashed border-stone-300">
+            尚未有測驗紀錄，快去「📝 模擬測驗卷」小試身手吧！
+          </div>
+        `;
+      } else {
+        hContainer.innerHTML = state.history.map((h, i) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-stone-200 text-sm">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-stone-100 text-stone-500 text-xs font-bold flex items-center justify-center">${i + 1}</span>
+              <div>
+                <div class="font-bold text-ink">${h.mode}</div>
+                <div class="text-xs text-stone-400">${h.date}・答對 ${h.correctCount}/${h.totalCount} 題</div>
+              </div>
+            </div>
+            <div class="font-black text-xl ${h.score >= 90 ? 'text-redPen' : 'text-stone-700'}">
+              ${h.score} <span class="text-xs font-normal">分</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function clearSingleMistake(idiomId) {
+      delete state.mistakes[idiomId];
+      saveStorage();
+      renderStats();
+      showToast('已從錯題本移除！');
+    }
+
+    function goReviewMistakes() {
+      state.reviewFilter = 'mistakes';
+      switchTab('review');
+    }
+
+    function goExamMistakes() {
+      switchTab('exam');
+      generateExam({ onlyMistakes: true });
+    }
+
+    function requestClearHistory() {
+      openModal({
+        title: '清除所有紀錄？',
+        message: '這將會清除「歷次測驗成績」與「錯題本統計」，確定要清除嗎？',
+        buttons: [
+          { label: '取消', className: 'px-4 py-2 rounded-xl text-sm font-bold bg-stone-200 text-stone-700 hover:bg-stone-300' },
+          {
+            label: '確定清除',
+            className: 'px-4 py-2 rounded-xl text-sm font-bold bg-redPen text-white hover:bg-red-700',
+            onClick: () => {
+              state.history = [];
+              state.mistakes = {};
+              saveStorage();
+              renderStats();
+              showToast('已清除所有紀錄');
+            }
+          }
+        ]
+      });
+    }
+
+    // =========================================================================
+    // 10. 初始化啟動
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      renderReview();
+      // 預先觸發載入語音清單
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    });
+  </script>
+</body>
+</html>
